@@ -1,29 +1,28 @@
-# Xylophone · Seven touchscreen notes
+# Xylophone · Seven keys, one Swift action
 
-This early UIKit app turns a button tag into a sound. Each key selects one bundled WAV file, and AVFoundation plays the selected note.
+This was my first iOS app. An instrument gave me a quick way to learn UIKit. If two neighboring keys played the same note, I could hear a wiring mistake that would be easy to miss in a storyboard.
 
-This was my first iOS app. An instrument gave me a direct way to learn the relationship between a storyboard connection, a Swift action and a bundled resource. A wrong connection is immediately audible when the same key plays twice.
+## Follow the third key
 
-## Follow one key
+```text
+Key3 → touchUpInside → notePressed → tag 3 → note3.wav → AVAudioPlayer
+```
 
-A tap supplies a button tag. The controller uses the tag to choose the matching note resource, creates an audio player and starts playback. For example, the bundle contains `note3.wav` for the third numbered sound.
+The [seven storyboard buttons](Xylophone/Base.lproj/Main.storyboard#L24-L70) share one action. [The Swift controller](Xylophone/%20VIewController.swift) uses each button's tag to build a resource name such as [note3.wav](Xylophone/note3.wav). It returns early if the file is missing and starts playback only after the audio player initializes.
 
-A useful debugging sequence is to separate three questions. Did the button call its action? Did the selected resource exist? Did the player start? A silent key can have a different cause at each step.
+That saved seven nearly identical handlers. It also made matching tags and filenames part of the design. The sources parse and all seven WAVs are present. A listening test is still needed to catch swapped pitches or perceptible delay.
 
-## Implementation
+Other early UIKit exercises cover motion in [Magic 8 Ball](https://github.com/thechenyuzhang/Magic-8-Ball-iOS-App-) and paired draws in [Dicee](https://github.com/thechenyuzhang/Dicee-iOS-App).
 
-Open [the Xcode project](Xylophone.xcodeproj). Follow the seven buttons in [Main.storyboard](Xylophone/Base.lproj/Main.storyboard) to [the player](Xylophone/%20VIewController.swift). The original controller filename starts with a space.
+<details>
+<summary>Open in Xcode and check Swift syntax</summary>
 
-Run the target on a compatible simulator and tap from left to right. Each button should play its own pitch. A missing resource now returns safely, and playback starts only after the audio player initializes.
-
-## Local check
+Open [the Xcode project](Xylophone.xcodeproj) in a compatible environment. Alternate neighboring keys, then play the full sequence. If a key is silent, check its action, resource lookup and player initialization in that order. The original controller filename begins with a space.
 
 ```sh
 swiftc -frontend -parse Xylophone/*.swift
 ```
 
-## Verification and limits
+This checks Swift syntax only. Audio playback and current deployment-target compatibility remain unverified. The original controller credits Angela Yu and London App Brewery.
 
-The Swift sources parse and the bundle contains note1.wav through note7.wav. The syntax check cannot establish audio output or compatibility with a current deployment target.
-
-For a listening test, alternate two neighboring keys, then play the full sequence. This catches a swapped mapping that a count of seven files would miss.
+</details>
